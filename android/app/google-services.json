@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "568016438099",
+    "project_id": "buodo-88697",
+    "storage_bucket": "buodo-88697.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:568016438099:android:bbbc69aee4e93260ebd7a6",
+        "android_client_info": {
+          "package_name": "com.example.buodo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "568016438099-7ed9pbpcgfoo5s281no8bb61s4is3q22.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.buodo",
+            "certificate_hash": "b92b43a582bba52480e1ff5fd1ba59311ac0fbe1"
+          }
+        },
+        {
+          "client_id": "568016438099-7olbl49u5c3hd2kcrcv3eg8se08s1oqj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9xU-7RhmBK4o2WPAfYN4ZTTR-x2wmIiA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "568016438099-7olbl49u5c3hd2kcrcv3eg8se08s1oqj.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "568016438099-6vbhl9vo7c086m8p10kc5f6f3r9a88m0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.buodo"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- BUØDO Splash Background — matches AppColors.splashBg (0xFFFBEF9F) -->
+    <color name="splash_bg">#FBEF9F</color>
+</resources>
+

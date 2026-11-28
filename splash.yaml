@@ -1,0 +1,6 @@
+flutter_native_splash:
+  color: "#FBEF9F"
+  image: android/app/src/main/res/mipmap-xxhdpi/launch_image.png
+  android_12:
+    color: "#FBEF9F"
+    image: android/app/src/main/res/mipmap-xxhdpi/launch_image.png

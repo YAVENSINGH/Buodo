@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BUØDO</title>
+<style>
+:root{--bg:#0a0b0d;--card:#141518;--card2:#1c1d21;--line:#25272c;--txt:#fff;--mut:#8b8e96;--btn:#2a2b30;--accent:#FF7DA8;
+--pink:#FF7DA8;--blue:#6FB1FF;--neutral:#E9DFD0;--terra:#C8774A;--purple:#B28DFF;--yellow:#FFD84D;--orange:#FF9A4D;--green:#7BD88F;--autumn:#E0803A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--txt);font-family:"Rubik","SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,textarea{font:inherit;color:inherit}
+#app{position:relative;max-width:430px;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:22px 20px 150px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;min-height:56px}
+.hdr h1{font-size:30px;font-weight:500;margin:0;letter-spacing:-.3px}
+.hdr .r{display:flex;gap:12px;align-items:center}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--yellow);color:#7a4a1c;display:grid;place-items:center;font-size:24px;font-weight:500;border:3px solid #fff}
+.ib{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--mut)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;margin-bottom:14px}
+.lbl{font-size:13px;color:var(--mut);letter-spacing:.4px}
+.big{font-size:26px;font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:10px 14px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:14px;display:inline-flex;align-items:center;gap:8px;color:#dcdde1}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip.on{background:var(--accent);color:#111;border-color:var(--accent)}
+.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 14px;padding:0 20px}
+.scroll::-webkit-scrollbar{display:none}
+.scroll .chip{white-space:nowrap;flex:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 28px;border-radius:999px;background:var(--accent);color:#14080c;font-weight:500;font-size:17px}
+.pill.full{width:100%}
+.pill.ghost{background:var(--btn);color:#d0d1d5}
+.pill.sm{height:42px;padding:0 18px;font-size:15px}
+.sub{color:var(--mut);font-size:14px;line-height:1.45}
+textarea,.inp{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px 16px;outline:none;resize:none;font-size:16px}
+textarea:focus,.inp:focus{border-color:var(--accent)}
+.row{display:flex;align-items:center;gap:14px}
+.sp{justify-content:space-between}
+.dot{width:46px;height:46px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+/* nav */
+#nav{position:absolute;left:0;right:0;bottom:0;height:130px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 14px 22px;background:linear-gradient(transparent,var(--bg) 55%);z-index:5;pointer-events:none}
+#nav button{pointer-events:auto;width:56px;height:56px;border-radius:50%;background:var(--btn);color:#8d9097;display:grid;place-items:center;transition:all .25s cubic-bezier(.3,1.3,.5,1)}
+#nav button.act{width:92px;height:92px;background:#2c2d33;color:var(--accent)}
+#nav button svg{width:26px;height:26px}
+#nav button.act svg{width:38px;height:38px;stroke-width:1.7}
+/* echo card */
+.ec{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px;margin-bottom:14px}
+.ec h3{font-size:19px;font-weight:500;margin:12px 0 4px}
+.tag{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--card2);display:inline-flex;gap:6px;align-items:center;color:#cfd0d4}
+.tag i{width:8px;height:8px;border-radius:50%}
+.play{width:52px;height:52px;border-radius:50%;background:var(--accent);color:#14080c;display:grid;place-items:center;flex:none}
+.play svg{fill:#14080c;stroke:none;width:22px;height:22px}
+.wave{flex:1;height:44px;display:flex;align-items:center;gap:2px;cursor:pointer}
+.wave span{flex:1;background:#3a3c43;border-radius:3px;min-width:2px}
+.wave span.on{background:var(--accent)}
+.acts{display:flex;gap:8px;margin-top:14px;align-items:center}
+.act{height:40px;padding:0 14px;border-radius:999px;background:var(--card2);border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#cfd0d4}
+.act.on{background:var(--accent);color:#14080c;border-color:var(--accent)}
+.act svg{width:18px;height:18px}
+.act.on svg{fill:#14080c}
+/* sheet */
+#ov{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end}
+#ov.show{display:flex}
+.sheet{width:100%;max-height:92%;overflow-y:auto;background:#111215;border-radius:34px 34px 0 0;padding:14px 22px 34px;border:1px solid var(--line);animation:up .28s ease-out;scrollbar-width:none}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:9px;background:#34363c;margin:0 auto 18px}
+.sheet h2{font-size:24px;font-weight:500;margin:0 0 6px}
+#prof{position:absolute;inset:0;background:var(--bg);z-index:15;display:none;overflow-y:auto;padding:22px 20px 40px}
+#prof.show{display:block}
+.menu{display:flex;align-items:center;gap:20px;padding:18px 4px;font-size:19px}
+.menu svg{color:var(--mut)}
+#toast{position:absolute;left:50%;top:18px;transform:translate(-50%,-90px);background:#2c2d33;padding:12px 18px;border-radius:999px;font-size:14px;z-index:40;transition:transform .3s;max-width:90%;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+#splash{position:absolute;inset:0;background:#FBEF9F;z-index:50;display:grid;place-items:center;transition:opacity .6s;cursor:pointer}
+#splash.out{opacity:0;pointer-events:none}
+#splash b{font-weight:300;font-size:60px;letter-spacing:3px;color:#D08A45;font-family:"Futura","Century Gothic","Josefin Sans","Avenir Next",sans-serif}
+.rec{width:130px;height:130px;border-radius:50%;background:var(--accent);margin:18px auto;display:grid;place-items:center;color:#14080c}
+.rec svg{width:50px;height:50px}
+.rec.live{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,125,168,.5)}100%{box-shadow:0 0 0 34px rgba(255,125,168,0)}}
+.seg{display:flex;gap:6px;margin:6px 0 18px}
+.seg button{padding:12px 18px;border-radius:999px;color:var(--mut);font-weight:500}
+.seg button.on{background:var(--card2);color:#fff}
+.bar{height:10px;border-radius:9px}
+.msg{padding:12px 16px;border-radius:20px;margin-bottom:8px;max-width:88%;font-size:15px;line-height:1.4}
+.msg.u{background:var(--accent);color:#08121f;margin-left:auto}
+.msg.a{background:var(--card2)}
+.breathe{width:150px;height:150px;border-radius:50%;background:var(--autumn);margin:26px auto;animation:br 8s ease-in-out infinite;opacity:.9}
+@keyframes br{0%,100%{transform:scale(.6)}50%{transform:scale(1.1)}}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:14px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="main"></div>
+  <div id="nav"></div>
+  <div id="prof"></div>
+  <div id="ov"></div>
+  <div id="toast"></div>
+  <div id="splash" data-a="splash"><b>BUØDO</b></div>
+</div>
+
+<script>
+const IC={
+echoes:'<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>',
+discover:'<path d="M12 3l1.9 5.4L19.5 10l-5.6 1.7L12 17l-1.9-5.3L4.5 10l5.6-1.6z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
+journal:'<path d="M5 4.5h11a3 3 0 013 3V20H8a3 3 0 01-3-3z"/><path d="M8 4.5V20M11.5 9h4M11.5 12.5h4"/>',
+care:'<path d="M12 20s-7.5-4.6-7.5-10.4A4.3 4.3 0 0112 7a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20z"/>',
+insights:'<path d="M4 19V5M4 19h16M8 14.5l4-4 3 3 5-6"/>',
+bell:'<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/>',
+x:'<path d="M5 5l14 14M19 5L5 19"/>',
+mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+chev:'<path d="M6 9l6 6 6-6"/>',
+heart:'<path d="M12 20s-7.5-4.6-7.5-10.4A4.3 4.3 0 0112 7a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20z"/>',
+save:'<path d="M7 4h10v16l-5-4-5 4z"/>',
+send:'<path d="M4 12l16-8-6 16-3-7z"/>',
+help:'<path d="M5 6h14v10H11l-4 3v-3H5z"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0115 0"/>',
+sets:'<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',
+lock:'<rect x="5" y="11" width="14" height="9" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14zM5 19l7-7"/>',
+wind:'<path d="M3 9h11a3 3 0 10-3-3M3 15h15a3 3 0 11-3 3M3 12h7"/>',
+cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+pencil:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>'
+};
+const ic=(n,s)=>`<svg viewBox="0 0 24 24"${s?` style="${s}"`:''}>${IC[n]}</svg>`;
+const MOODS=[['Happy','#FFD84D'],['Calm','#7BD88F'],['Okay','#6FB1FF'],['Anxious','#FF9A4D'],['Sad','#B28DFF'],['Overwhelmed','#FF7DA8']];
+const mc=n=>(MOODS.find(m=>m[0]===n)||[0,'#777'])[1];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let NOW=new Date(); if(NOW.getFullYear()!==2026)NOW=new Date(2026,9,11,14,30);
+const fd=d=>`${d.getDate()} ${MON[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`;
+const ft=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TABS=[['echoes','Echoes','--pink'],['discover','Discover','--blue'],['journal','Journal','--neutral'],['care','Care','--purple'],['insights','Insights','--yellow']];
+const PROMPTS=['What affected your mood today?','What was one good moment today?','What felt difficult?','What helped you feel better?','What would you like to let go of today?'];
+const PROS=[
+ {id:1,n:'Dr. Aarav Mehta',r:'Clinical psychologist',s:['Anxiety','Stress']},
+ {id:2,n:'Nisha Rao',r:'Counsellor',s:['Relationships','Grief']},
+ {id:3,n:'Dr. Kavya Iyer',r:'Psychiatrist',s:['Sleep','Mood']},
+ {id:4,n:'Rohan Das',r:'Therapist',s:['Stress','Burnout']}];
+const SLOTS=['Tue 10:00','Tue 16:30','Wed 11:00','Thu 18:00'];
+
+// ---------- state ----------
+const S={tab:'echoes',mood:null,moodNote:'',moodSaved:false,skipped:false,feedFilter:'All',
+ echoes:[
+  {id:'e1',name:'Meera',anon:false,title:'Sunday evenings feel heavy',tag:'Anxious',dur:42,ago:'2h',rel:128},
+  {id:'e2',name:'Anonymous',anon:true,title:'A small win I almost missed today',tag:'Happy',dur:65,ago:'4h',rel:94},
+  {id:'e3',name:'Anonymous',anon:true,title:'Rain, chai and finally slowing down',tag:'Calm',dur:28,ago:'6h',rel:211},
+  {id:'e4',name:'Imran',anon:false,title:'Missing home more than I expected',tag:'Sad',dur:51,ago:'1d',rel:76},
+  {id:'e5',name:'Anonymous',anon:true,title:'Too many things at once',tag:'Overwhelmed',dur:38,ago:'1d',rel:143}],
+ reacted:new Set(),saved:new Set(),blocked:new Set(),progress:{},playing:null,dur:{},
+ journal:[],checkins:[],month:NOW.getMonth(),filter:'All',igTab:'ratio',
+ jq:'',savedPros:new Set(),pf:'All',appts:[],chat:[{f:'a',t:'Hi, I can help you find your way around BUØDO, discover professionals, or answer general questions. I can’t diagnose or give therapy.'}],
+ rec:null,sheet:null};
+// seed check-ins (Jul–Oct)
+(function(){
+ const seed={6:[4,6,5,4,2,1],7:[5,5,6,3,3,2],8:[3,7,6,5,2,3],9:[6,7,3,4,2,1]};
+ for(const m in seed){seed[m].forEach((c,i)=>{for(let k=0;k<c;k++){const day=1+((k*5+i*3)%27);S.checkins.push({d:new Date(2026,+m,day,9+i),mood:MOODS[i][0],note:''})}})}
+ S.journal=[
+  {id:'j1',d:new Date(2026,9,10,21,40),mood:'Calm',text:'What helped you feel better?\nWalked without my phone for twenty minutes. Noticed how loud the evening birds are.'},
+  {id:'j2',d:new Date(2026,9,8,22,5),mood:'Anxious',text:'What felt difficult?\nWaiting on a reply. I keep checking even though I know it won’t come faster.'},
+  {id:'j3',d:new Date(2026,8,29,20,15),mood:'Happy',text:'One good moment: dinner with the family, nobody on screens.'}];
+})();
+S.checkins=S.checkins.filter(c=>true);
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+function setAccent(){const t=TABS.find(x=>x[0]===S.tab);$('#app').style.setProperty('--accent',`var(${t[2]})`)}
+function fmtDur(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function bars(id,n=38){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;let o='';for(let i=0;i<n;i++){h=(h*1103515245+12345)>>>0;const v=18+(h>>8)%80;o+=`<span style="height:${v}%"></span>`}return o}
+function avatarInitial(){return 'Ø'}
+
+// ---------- nav ----------
+function renderNav(){
+ $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-v="${t[0]}" aria-label="${t[1]}" title="${t[1]}" class="${S.tab===t[0]?'act':''}">${ic(t[0])}</button>`).join('');
+ setAccent();
+}
+const hdr=(title,extra='')=>`<div class="hdr"><h1>${title}</h1><div class="r">${extra}<button class="avatar" data-a="profile" aria-label="Profile">Ø</button></div></div>`;
+
+// ---------- ECHOES ----------
+function echoCard(e){
+ const pl=S.playing===e.id,p=S.progress[e.id]||0;S.dur[e.id]=e.dur;
+ const match=S.mood&&e.tag===S.mood;
+ return `<div class="ec" data-id="${e.id}">
+ <div class="row sp"><div class="row" style="gap:10px"><div class="dot" style="width:38px;height:38px;font-size:15px">${e.anon?'?':esc(e.name[0])}</div><div><div style="font-size:15px">${esc(e.name)}</div><div class="lbl" style="font-size:12px">${e.ago} ago${match?' · matches how you feel':''}</div></div></div>
+ <button class="ib" style="width:38px;height:38px;border:0" data-a="menu" data-v="${e.id}" aria-label="More">${ic('more')}</button></div>
+ <h3>${esc(e.title)}</h3><span class="tag"><i style="background:${mc(e.tag)}"></i>${e.tag}</span>
+ <div class="row" style="margin-top:14px"><button class="play" data-a="play" data-v="${e.id}" data-pl="${e.id}" aria-label="Play">${pl?pauseI:playI}</button>
+ <div class="wave" data-a="seek" data-v="${e.id}" data-w="${e.id}">${bars(e.id)}</div>
+ <span class="lbl" style="width:38px;text-align:right" data-t="${e.id}">${fmtDur(e.dur)}</span></div>
+ <div class="acts"><button class="act ${S.reacted.has(e.id)?'on':''}" data-a="react" data-v="${e.id}">${ic('heart')}Relatable · ${e.rel+(S.reacted.has(e.id)?1:0)}</button>
+ <button class="act ${S.saved.has(e.id)?'on':''}" data-a="save" data-v="${e.id}">${ic('save')}${S.saved.has(e.id)?'Saved':'Save'}</button></div></div>`;
+}
+const playI='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const pauseI='<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+
+function renderEchoes(){
+ const tags=['All',...MOODS.map(m=>m[0])];
+ let list=S.echoes.filter(e=>!S.blocked.has(e.name+e.anon)||e.mine).filter(e=>S.feedFilter==='All'||e.tag===S.feedFilter);
+ list=[...list].sort((a,b)=>(S.mood&&b.tag===S.mood)-(S.mood&&a.tag===S.mood));
+ const mood=(S.moodSaved||S.skipped)?
+  `<div class="card"><div class="row sp"><div><div class="lbl">Today you feel</div><div class="big" style="margin-top:4px">${S.moodSaved?`<span style="color:${mc(S.mood)}">●</span> ${S.mood}`:'Check-in skipped'}</div></div>
+  <button class="pill sm ghost" data-a="reopenMood">${S.moodSaved?'Change':'Check in'}</button></div></div>`:
+ `<div class="card" style="background:linear-gradient(160deg,#1c1a12,#141518 70%)"><div class="row sp" style="margin-bottom:14px"><div class="big">How do you feel?</div><button class="sub" style="padding:6px" data-a="skipMood">Skip</button></div>
+  <div class="chips">${MOODS.map(m=>`<button class="chip ${S.mood===m[0]?'on':''}" style="${S.mood===m[0]?`background:${m[1]};border-color:${m[1]}`:''}" data-a="mood" data-v="${m[0]}"><i style="background:${m[1]}"></i>${m[0]}</button>`).join('')}</div>
+  ${S.mood?`<textarea id="mn" rows="2" placeholder="Add a short note (optional)" style="margin-top:14px">${esc(S.moodNote)}</textarea><button class="pill full" style="margin-top:12px;background:var(--yellow)" data-a="saveMood">Save check-in</button>`:`<div class="sub" style="margin-top:12px">Optional. Pick one if you’d like to.</div>`}</div>`;
+ $('#main').innerHTML=`<div class="screen">${hdr('Echoes',`<button class="ib" data-a="notif" aria-label="Notifications">${ic('bell')}</button>`)}
+ ${mood}
+ <button class="pill full" style="margin-bottom:18px" data-a="create">${ic('mic','stroke:#14080c')}Create Echo</button>
+ <div class="scroll">${tags.map(t=>`<button class="chip ${S.feedFilter===t?'on':''}" data-a="ff" data-v="${t}">${t}</button>`).join('')}</div>
+ ${list.length?list.map(echoCard).join(''):'<div class="empty">No Echoes here yet. Be the first to share one.</div>'}
+ <div class="note">Sample Echoes. Audio playback is simulated in this prototype.</div></div>`;
+}
+
+// player
+let ptimer=null;
+function upd(id){
+ document.querySelectorAll(`[data-w="${id}"]`).forEach(w=>{const n=w.children.length,k=Math.round((S.progress[id]||0)*n);[...w.children].forEach((c,i)=>c.classList.toggle('on',i<k))});
+ document.querySelectorAll(`[data-pl="${id}"]`).forEach(b=>b.innerHTML=S.playing===id?pauseI:playI);
+ document.querySelectorAll(`[data-t="${id}"]`).forEach(t=>{const d=S.dur[id];t.textContent=S.playing===id||S.progress[id]?fmtDur((S.progress[id]||0)*d):fmtDur(d)});
+}
+function play(id){
+ const prev=S.playing;clearInterval(ptimer);
+ if(prev===id){S.playing=null;upd(id);return}
+ S.playing=id;if(prev)upd(prev);
+ upd(id);
+ ptimer=setInterval(()=>{S.progress[id]=(S.progress[id]||0)+.1/S.dur[id];if(S.progress[id]>=1){S.progress[id]=0;S.playing=null;clearInterval(ptimer)}upd(id)},100);
+}
+
+// ---------- JOURNAL ----------
+function journalList(){
+ const q=S.jq.toLowerCase();
+ const l=[...S.journal].sort((a,b)=>b.d-a.d).filter(j=>!q||j.text.toLowerCase().includes(q)||(j.mood||'').toLowerCase().includes(q));
+ if(!l.length)return `<div class="empty">${S.journal.length?'No entries match your search.':'Nothing here yet. Write your first entry.'}</div>`;
+ return l.map(j=>`<button class="card" style="width:100%;text-align:left;display:block;border-radius:24px" data-a="editJ" data-v="${j.id}">
+ <div class="row sp"><span class="lbl">${fd(j.d)} · ${ft(j.d)}</span>${j.mood?`<span class="tag"><i style="background:${mc(j.mood)}"></i>${j.mood}</span>`:''}</div>
+ <div style="margin-top:10px;font-size:16px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line">${esc(j.text)}</div></button>`).join('');
+}
+function renderJournal(){
+ const last=S.checkins.filter(c=>c.d<=NOW).sort((a,b)=>b.d-a.d)[0];
+ $('#main').innerHTML=`<div class="screen">${hdr('Journal',`<button class="ib" style="background:var(--neutral);color:#2b1b10;border:0" data-a="newJ" aria-label="New entry">${ic('plus')}</button>`)}
+ <div class="card" style="background:linear-gradient(160deg,#241c15,#141518 75%)"><div class="row" style="gap:8px;margin-bottom:6px"><span style="color:var(--terra)">${ic('lock','width:16px;height:16px')}</span><span class="lbl">Private. Only you can see this.</span></div>
+ <div class="big">${S.journal.length} entries</div>
+ <div class="sub" style="margin-top:4px">${S.moodSaved?`Latest check-in: ${S.mood}`:last?`Latest check-in: ${last.mood}`:'No check-in yet'}</div>
+ <button class="pill full" style="margin-top:16px;background:var(--neutral)" data-a="newJ">${ic('pencil','stroke:#2b1b10')}Write an entry</button></div>
+ <div class="row" style="margin-bottom:14px;position:relative"><input class="inp" id="jq" placeholder="Search entries" value="${esc(S.jq)}" style="padding-left:46px"><span style="position:absolute;left:14px;color:var(--mut)">${ic('search')}</span></div>
+ <div id="jlist">${journalList()}</div></div>`;
+ const q=$('#jq');q.addEventListener('input',e=>{S.jq=e.target.value;$('#jlist').innerHTML=journalList()});
+}
+function openJournalSheet(id){
+ const j=id?S.journal.find(x=>x.id===id):null;
+ S.sheet={t:'journal',id,mood:j?j.mood:null};
+ sheet(`<h2>${j?'Edit entry':'New entry'}</h2><div class="lbl" style="margin-bottom:14px">${j?fd(j.d)+' · '+ft(j.d):'Date and time are added automatically · Private'}</div>
+ <div class="lbl" style="margin-bottom:8px">Prompts (optional)</div>
+ <div class="scroll" style="margin-bottom:10px">${PROMPTS.map((p,i)=>`<button class="chip" data-a="prompt" data-v="${i}">${p}</button>`).join('')}</div>
+ <textarea id="jt" rows="7" placeholder="Write in your own way…">${j?esc(j.text):''}</textarea>
+ <div class="lbl" style="margin:16px 0 8px">Mood label (optional)</div>
+ <div class="chips" id="jm">${moodChips(S.sheet.mood)}</div>
+ <button class="pill full" style="margin-top:20px;background:var(--neutral)" data-a="saveJ">Save entry</button>
+ ${j?`<button class="pill full ghost" style="margin-top:10px;color:#ff8a8a" data-a="delJ">Delete entry</button>`:''}`);
+}
+const moodChips=sel=>MOODS.map(m=>`<button class="chip ${sel===m[0]?'on':''}" style="${sel===m[0]?`background:${m[1]};border-color:${m[1]}`:''}" data-a="jmood" data-v="${m[0]}"><i style="background:${m[1]}"></i>${m[0]}</button>`).join('');
+
+// ---------- DISCOVER ----------
+function proCard(p){
+ return `<div class="card"><div class="row"><div class="dot" style="width:54px;height:54px;font-size:20px;background:#17283d;color:var(--blue)">${p.n.replace('Dr. ','')[0]}</div>
+ <div style="flex:1"><div style="font-size:18px">${p.n}</div><div class="sub">${p.r}</div></div>
+ <button class="ib" style="border:0;${S.savedPros.has(p.id)?'color:var(--blue)':''}" data-a="savePro" data-v="${p.id}">${ic('save',S.savedPros.has(p.id)?'fill:var(--blue)':'')}</button></div>
+ <div class="chips" style="margin:12px 0">${p.s.map(s=>`<span class="tag">${s}</span>`).join('')}</div>
+ <button class="pill sm full" data-a="book" data-v="${p.id}">Book consultation</button></div>`;
+}
+function renderDiscover(){
+ const sp=['All','Anxiety','Stress','Sleep','Relationships','Grief','Burnout','Mood'];
+ const l=PROS.filter(p=>S.pf==='All'||p.s.includes(S.pf));
+ $('#main').innerHTML=`<div class="screen">${hdr('Discover')}
+ <div class="card" style="border-radius:28px;background:linear-gradient(160deg,#101c2c,#141518 80%)">
+ <div class="row" style="gap:10px;margin-bottom:12px"><span style="color:var(--blue)">${ic('discover')}</span><span class="big" style="font-size:20px">BUØDO Assistant</span></div>
+ <div id="chat">${S.chat.map(chatMsg).join('')}</div>
+ <div class="scroll" style="margin-top:10px">${['Find a therapist','Take me to my journal','What is CALM?','How do Echoes work?'].map(q=>`<button class="chip" data-a="ask" data-v="${q}">${q}</button>`).join('')}</div>
+ <div class="row" style="gap:8px"><input class="inp" id="ci" placeholder="Ask anything about the app" style="border-radius:999px"><button class="play" style="background:var(--blue)" data-a="send" aria-label="Send">${ic('send','stroke:#08121f;fill:none;width:22px;height:22px')}</button></div>
+ <div class="note" style="text-align:left">Assistant helps with navigation, finding professionals and general questions. It does not diagnose or provide therapy.</div></div>
+ <div class="big" id="pros" style="font-size:22px;margin:22px 0 12px">Professionals</div>
+ <div class="scroll">${sp.map(s=>`<button class="chip ${S.pf===s?'on':''}" data-a="pf" data-v="${s}">${s}</button>`).join('')}</div>
+ ${l.length?l.map(proCard).join(''):'<div class="empty">No professionals match this filter.</div>'}
+ <div class="note">Sample profiles for the prototype.</div></div>`;
+ const ci=$('#ci');ci.addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
+}
+const chatMsg=m=>`<div class="msg ${m.f==='u'?'u':'a'}">${esc(m.t)}${m.act?`<div style="margin-top:10px"><button class="chip" style="background:var(--blue);color:#08121f;border:0" data-a="go" data-v="${m.act}">${m.lbl}</button></div>`:''}</div>`;
+function sendChat(q){
+ const i=$('#ci');const t=(q||(i&&i.value)||'').trim();if(!t)return;
+ S.chat.push({f:'u',t});const l=t.toLowerCase();let r;
+ if(/therap|doctor|professional|counsel|psycholog|psychiat|book/.test(l))r={f:'a',t:'You can filter professionals by specialisation below, save profiles, and book a consultation.',act:'pros',lbl:'Show professionals'};
+ else if(/journal|write|diary/.test(l))r={f:'a',t:'Your journal is private. Entries never appear in Echoes.',act:'journal',lbl:'Open Journal'};
+ else if(/calm|breath/.test(l))r={f:'a',t:'CALM is a short guided breathing exercise inside Care.',act:'calm',lbl:'Open CALM'};
+ else if(/nurish|food|eat/.test(l))r={f:'a',t:'NURISH has gentle, general nourishment ideas inside Care.',act:'nurish',lbl:'Open NURISH'};
+ else if(/echo|share|post|audio/.test(l))r={f:'a',t:'Echoes are short audio notes. Record, preview, add a caption, choose anonymous or your name, then publish.',act:'echoes',lbl:'Go to Echoes'};
+ else if(/mood|insight|chart|pattern/.test(l))r={f:'a',t:'Insights shows a descriptive view of your check-ins by month. It is not a diagnosis.',act:'insights',lbl:'Open Insights'};
+ else r={f:'a',t:'I can help with finding your way around, discovering professionals, or general questions about BUØDO. If you’re in crisis, please contact local emergency services.'};
+ S.chat.push(r);renderDiscover();const c=$('#chat');c.lastElementChild.scrollIntoView({block:'nearest'});
+}
+
+// ---------- CARE ----------
+function renderCare(){
+ $('#main').innerHTML=`<div class="screen">${hdr('Care')}
+ <div class="card"><div class="row sp" style="margin-bottom:14px"><span class="big" style="font-size:22px">Consultations</span><span class="tag" style="background:#241d36;color:var(--purple)">Professional</span></div>
+ <div class="sub" style="margin-bottom:14px">Talk to a qualified professional. Browse and save profiles in Discover.</div>
+ <button class="pill full" data-a="go" data-v="pros">Find a professional</button></div>
+ <div class="row" style="gap:14px;margin-bottom:14px">
+  <button class="card" style="flex:1;margin:0;text-align:left;height:190px;display:flex;flex-direction:column;justify-content:space-between" data-a="calm"><span class="lbl">CALM</span><span style="color:var(--autumn)"><svg viewBox="0 0 24 24" style="width:64px;height:64px;stroke-width:1.2">${IC.wind}</svg></span><span>Breathe</span></button>
+  <button class="card" style="flex:1;margin:0;text-align:left;height:190px;display:flex;flex-direction:column;justify-content:space-between" data-a="nurish"><span class="lbl">NURISH</span><span style="color:var(--green)"><svg viewBox="0 0 24 24" style="width:64px;height:64px;stroke-width:1.2">${IC.leaf}</svg></span><span>Nourish</span></button></div>
+ <div class="big" style="font-size:22px;margin:22px 0 12px">Appointments</div>
+ ${S.appts.length?S.appts.map((a,i)=>`<div class="card"><div class="row sp"><div><div style="font-size:18px">${a.n}</div><div class="sub">${a.s}</div></div><button class="pill sm ghost" data-a="cancelAppt" data-v="${i}">Cancel</button></div></div>`).join(''):'<div class="card"><div class="sub">No appointments yet. Book one from Discover.</div></div>'}
+ <div class="note">Booking is a prototype interaction. It must connect to a booking service before it is live.</div></div>`;
+}
+
+// ---------- INSIGHTS ----------
+function renderInsights(){
+ const all=S.checkins.filter(c=>c.d.getFullYear()===2026);
+ if(S.moodSaved&&!S.__ins){}
+ const flt=c=>S.filter==='All'||c.mood===S.filter;
+ const months=[6,7,8,9,10,11];
+ const counts=months.map(m=>all.filter(c=>c.d.getMonth()===m&&flt(c)).length);
+ const lastData=Math.max(...months.map((m,i)=>counts[i]>0||all.some(c=>c.d.getMonth()===m)?i:-1));
+ const W=390,H=170,max=Math.max(...counts,1),px=i=>30+i*(W-60)/5,py=v=>H-25-(v/max)*(H-60);
+ const pts=counts.slice(0,lastData+1).map((v,i)=>[px(i),py(v)]);
+ const si=months.indexOf(S.month);
+ const path=pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ');
+ const sel=pts[si]||[px(si),H-25];
+ const mm=all.filter(c=>c.d.getMonth()===S.month);
+ const tot=mm.length;
+ const ratio=MOODS.map(m=>[m[0],m[1],mm.filter(c=>c.mood===m[0]).length]).filter(r=>r[2]).sort((a,b)=>b[2]-a[2]);
+ let body;
+ if(S.igTab==='ratio'){
+  body=tot?ratio.map(r=>{const p=Math.round(r[2]/tot*100);return `<div class="row" style="margin-bottom:22px"><div class="dot" style="width:56px;height:56px"><span style="width:20px;height:20px;border-radius:50%;background:${r[1]}"></span></div>
+  <div style="flex:1"><div class="row sp"><span style="font-size:20px">${r[0]}</span><span style="font-size:19px">${r[2]}</span></div>
+  <div class="row sp" style="margin-top:8px"><div class="bar" style="width:${Math.max(p,3)}%;background:${r[1]};max-width:78%"></div><span class="sub">${p}%</span></div></div></div>`}).join(''):'<div class="empty">No check-ins this month.</div>';
+ }else{
+  const jm=S.journal.filter(j=>j.d.getMonth()===S.month&&j.d.getFullYear()===2026);
+  const days=new Set(jm.map(j=>j.d.getDate())).size;
+  const lab=MOODS.map(m=>[m[0],m[1],jm.filter(j=>j.mood===m[0]).length]).filter(r=>r[2]).sort((a,b)=>b[2]-a[2]);
+  body=`<div class="row" style="gap:12px;margin-bottom:22px"><div class="card" style="flex:1;margin:0"><div class="lbl">Entries</div><div class="big">${jm.length}</div></div><div class="card" style="flex:1;margin:0"><div class="lbl">Days written</div><div class="big">${days}</div></div></div>`+
+  (lab.length?lab.map(r=>`<div class="row sp" style="margin-bottom:16px"><div class="row"><span style="width:14px;height:14px;border-radius:50%;background:${r[1]}"></span><span style="font-size:18px">${r[0]}</span></div><span class="sub">${r[2]} ${r[2]>1?'entries':'entries'}</span></div>`).join(''):'<div class="empty">No labelled entries this month.</div>');
+ }
+ $('#main').innerHTML=`<div class="screen">${hdr('Insights')}
+ <div style="text-align:center"><button class="lbl" style="font-size:18px;color:#c9cad0;display:inline-flex;align-items:center;gap:6px" data-a="cycleFilter">${S.filter==='All'?'All moods':S.filter}${ic('chev','width:18px;height:18px')}</button>
+ <div style="font-size:56px;font-weight:500;margin:4px 0">${S.igTab==='ratio'?tot:S.journal.filter(j=>j.d.getMonth()===S.month).length}</div>
+ <div class="sub">${S.igTab==='ratio'?'check-ins':'journal entries'} in ${MONF[S.month]}</div></div>
+ <svg viewBox="0 0 ${W} ${H}" style="width:calc(100% + 40px);height:auto;margin:10px -20px 0;display:block;stroke-width:3">
+  <rect x="${sel[0]-24}" y="10" width="48" height="${H-30}" rx="24" fill="#16171b" stroke="none"/>
+  <line x1="0" x2="${W}" y1="${py(counts.reduce((a,b)=>a+b,0)/Math.max(lastData+1,1))}" y2="${py(counts.reduce((a,b)=>a+b,0)/Math.max(lastData+1,1))}" stroke="#2a2b30" stroke-dasharray="3 5" stroke-width="1.5"/>
+  <path d="${path}" stroke="#FFD84D" fill="none"/>
+  ${sel?`<circle cx="${sel[0]}" cy="${sel[1]}" r="8" fill="#FFD84D" stroke="none"/>`:''}</svg>
+ <div class="scroll" style="justify-content:space-between;margin-top:6px;gap:4px">${months.map(m=>`<button class="chip ${S.month===m?'on':''}" style="${S.month===m?'':'background:none;border:0;color:#8b8e96'}" data-a="month" data-v="${m}">${MON[m]}</button>`).join('')}</div>
+ <div class="seg"><button class="${S.igTab==='ratio'?'on':''}" data-a="igt" data-v="ratio">Mood ratio</button><button class="${S.igTab==='journal'?'on':''}" data-a="igt" data-v="journal">Journaling</button></div>
+ ${body}
+ <div class="note">A descriptive summary of what you chose to log. It is not a diagnosis, score or ranking.</div></div>`;
+}
+
+// ---------- profile ----------
+function openProfile(){
+ const p=$('#prof');p.classList.add('show');
+ p.innerHTML=`<div class="row sp" style="margin-bottom:22px"><button data-a="closeProfile" aria-label="Close" style="padding:6px">${ic('x','width:30px;height:30px')}</button><button class="ib" style="border:0" data-a="notif">${ic('bell')}</button></div>
+ <div class="card" style="text-align:center;padding:34px 20px;border-radius:30px">
+  <div style="width:120px;height:120px;border-radius:50%;background:#FBEF9F;color:#D08A45;font-size:64px;display:grid;place-items:center;margin:0 auto 20px;font-weight:300">Ø</div>
+  <div style="font-size:24px;letter-spacing:1px">KRISHNA</div><div class="sub" style="margin-top:6px">Journal is private by default</div></div>
+ <div class="row" style="gap:14px;margin-bottom:14px">
+  <button class="card" style="flex:1;margin:0;text-align:left" data-a="toast" data-v="Privacy controls need a connected account service"><div class="dot" style="background:#3a3320;color:var(--yellow);margin-bottom:26px;width:56px;height:56px">${ic('lock')}</div><div style="font-size:19px">Privacy</div><div class="sub">Journal and mood</div></button>
+  <button class="card" style="flex:1;margin:0;text-align:left" data-a="toast" data-v="Export needs a connected data service"><div class="dot" style="background:#1d2c24;color:var(--green);margin-bottom:26px;width:56px;height:56px">${ic('dl')}</div><div style="font-size:19px">Export data</div><div class="sub">Where supported</div></button></div>
+ <div class="lbl" style="margin:26px 0 4px">ACCOUNT &amp; SETTINGS</div>
+ ${[['help','Help & support'],['user','Profile details'],['sets','App settings'],['lock','Delete mood history'],['x','Delete account data']].map(m=>`<button class="menu" style="width:100%" data-a="toast" data-v="${m[1].replace('&amp;','&')}: needs a connected service">${ic(m[0])}${m[1]}</button>`).join('')}`;
+}
+
+// ---------- sheets ----------
+function sheet(html){const o=$('#ov');o.innerHTML=`<div class="sheet"><div class="grab"></div>${html}</div>`;o.classList.add('show')}
+function closeSheet(){clearInterval(recT);if(S.playing==='preview'){clearInterval(ptimer);S.playing=null}S.sheet=null;S.rec=null;$('#ov').classList.remove('show');$('#ov').innerHTML=''}
+let recT=null;
+function openCreate(){S.rec={stage:'idle',t:0,bars:[],caption:'',anon:true};renderRec();$('#ov').classList.add('show')}
+function renderRec(){
+ const r=S.rec;let h='';
+ if(r.stage==='idle')h=`<h2>Create Echo</h2><div class="sub">Share a short audio note. Tap to start recording.</div><button class="rec" data-a="recStart" aria-label="Record">${ic('mic')}</button><div class="note">No video. Audio only.</div>`;
+ if(r.stage==='rec')h=`<h2>Recording…</h2><div style="text-align:center;font-size:40px;font-weight:500" id="rt">0:00</div><div class="wave" id="live" style="margin:16px 0;cursor:default;height:60px"></div><button class="rec live" data-a="recStop" aria-label="Stop"><svg viewBox="0 0 24 24" style="fill:#14080c;stroke:none"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></button><div class="note">Tap to stop</div>`;
+ if(r.stage==='prev'){S.dur.preview=Math.max(r.t,1);h=`<h2>Preview</h2><div class="row" style="margin:16px 0"><button class="play" data-a="play" data-v="preview" data-pl="preview">${S.playing==='preview'?pauseI:playI}</button><div class="wave" data-a="seek" data-v="preview" data-w="preview">${r.barsHtml}</div><span class="lbl" data-t="preview">${fmtDur(S.dur.preview)}</span></div>
+ <input class="inp" id="cap" maxlength="80" placeholder="Add a title or short caption" value="${esc(r.caption)}">
+ <div class="lbl" style="margin:16px 0 8px">Post as</div>
+ <div class="chips"><button class="chip ${r.anon?'on':''}" data-a="idt" data-v="1">Anonymous</button><button class="chip ${!r.anon?'on':''}" data-a="idt" data-v="0">Krishna</button></div>
+ <div class="sub" style="margin-top:12px">Echoes are public to the community. Your private journal is never shared.</div>
+ <div class="row" style="margin-top:20px;gap:10px"><button class="pill ghost" style="flex:1" data-a="rerec">Re-record</button><button class="pill" style="flex:1.4" data-a="publish">Publish</button></div>`}
+ $('#ov').innerHTML=`<div class="sheet"><div class="grab"></div>${h}</div>`;
+}
+function openBook(id){
+ const p=PROS.find(x=>x.id==id);S.sheet={t:'book',id,slot:null};
+ sheet(`<h2>${p.n}</h2><div class="sub" style="margin-bottom:16px">${p.r} · Pick a time</div><div class="chips" id="slots">${SLOTS.map(s=>`<button class="chip" data-a="slot" data-v="${s}">${s}</button>`).join('')}</div>
+ <button class="pill full" style="margin-top:22px" data-a="confirmBook">Confirm booking</button><div class="note">Prototype only. Real bookings need a connected scheduling service.</div>`);
+}
+function openCalm(){sheet(`<h2 style="color:var(--autumn)">CALM</h2><div class="sub">Breathe in as the circle grows, out as it shrinks.</div><div class="breathe"></div><button class="pill full" style="background:var(--autumn)" data-a="closeSheet">Done</button>`)}
+function openNurish(){sheet(`<h2 style="color:var(--green)">NURISH</h2><div class="sub" style="margin-bottom:12px">General ideas, not medical or dietary advice.</div>${['Drink a glass of water','Have something with protein and colour','Eat slowly, away from screens for one meal','Keep a snack nearby on busy days'].map(t=>`<div class="card row" style="padding:16px;margin-bottom:10px"><span style="color:var(--green)">${ic('leaf')}</span>${t}</div>`).join('')}<button class="pill full" style="background:var(--green)" data-a="closeSheet">Done</button>`)}
+function openMenu(id){
+ sheet(`<h2>Echo options</h2><button class="menu" style="width:100%" data-a="save" data-v="${id}" data-c="1">${ic('save')}${S.saved.has(id)?'Remove from saved':'Save for later'}</button>
+ <button class="menu" style="width:100%" data-a="report" data-v="${id}">${ic('help')}Report</button>
+ <button class="menu" style="width:100%;color:#ff8a8a" data-a="block" data-v="${id}">${ic('x')}Block this person</button>`);
+}
+
+// ---------- render ----------
+function render(){
+ renderNav();$('#main').innerHTML='';
+ ({echoes:renderEchoes,discover:renderDiscover,journal:renderJournal,care:renderCare,insights:renderInsights})[S.tab]();
+}
+function go(t){S.tab=t;render()}
+
+// ---------- events ----------
+document.addEventListener('click',ev=>{
+ if(ev.target.id==='ov'){closeSheet();return}
+ const el=ev.target.closest('[data-a]');if(!el)return;
+ const a=el.dataset.a,v=el.dataset.v;
+ switch(a){
+ case 'splash':$('#splash').classList.add('out');break;
+ case 'tab':go(v);break;
+ case 'profile':openProfile();break;
+ case 'closeProfile':$('#prof').classList.remove('show');break;
+ case 'notif':toast('No new notifications');break;
+ case 'toast':toast(v);break;
+ case 'mood':S.mood=v;S.moodNote=($('#mn')||{}).value||S.moodNote;renderEchoes();break;
+ case 'skipMood':S.skipped=true;renderEchoes();break;
+ case 'reopenMood':S.moodSaved=false;S.skipped=false;renderEchoes();break;
+ case 'saveMood':{const n=$('#mn').value.trim();S.checkins.push({d:new Date(NOW),mood:S.mood,note:n});S.moodSaved=true;S.moodNote='';renderEchoes();toast('Check-in saved');break}
+ case 'ff':S.feedFilter=v;renderEchoes();break;
+ case 'create':openCreate();break;
+ case 'play':play(v);break;
+ case 'seek':{const r=el.getBoundingClientRect();S.progress[v]=Math.min(.99,Math.max(0,(ev.clientX-r.left)/r.width));if(S.playing!==v)play(v);else upd(v);break}
+ case 'react':S.reacted.has(v)?S.reacted.delete(v):S.reacted.add(v);renderEchoes();break;
+ case 'save':S.saved.has(v)?S.saved.delete(v):S.saved.add(v);if(el.dataset.c){closeSheet();toast(S.saved.has(v)?'Saved':'Removed from saved')}if(S.tab==='echoes')renderEchoes();break;
+ case 'menu':openMenu(v);break;
+ case 'report':closeSheet();toast('Reported. Thanks for helping keep this space safe.');break;
+ case 'block':{const e=S.echoes.find(x=>x.id===v);if(e.anon){S.echoes=S.echoes.filter(x=>x.id!==v)}else S.blocked.add(e.name+e.anon);closeSheet();renderEchoes();toast('Blocked');break}
+ case 'recStart':S.rec.stage='rec';S.rec.t=0;S.rec.bars=[];renderRec();recT=setInterval(()=>{S.rec.t+=.2;S.rec.bars.push(15+Math.random()*80);const rt=$('#rt'),lv=$('#live');if(rt)rt.textContent=fmtDur(S.rec.t);if(lv)lv.innerHTML=S.rec.bars.slice(-38).map(b=>`<span class="on" style="height:${b}%"></span>`).join('')},200);break;
+ case 'recStop':{clearInterval(recT);const r=S.rec;if(r.t<1)r.t=1;let h='';for(let i=0;i<38;i++){const b=r.bars[Math.floor(i/38*r.bars.length)]||40;h+=`<span style="height:${b}%"></span>`}r.barsHtml=h;r.stage='prev';S.progress.preview=0;renderRec();break}
+ case 'rerec':S.rec.stage='idle';S.rec.caption='';if(S.playing==='preview'){clearInterval(ptimer);S.playing=null}renderRec();break;
+ case 'idt':S.rec.caption=$('#cap').value;S.rec.anon=v==='1';renderRec();break;
+ case 'publish':{const cap=$('#cap').value.trim();if(!cap){toast('Add a title or short caption first');break}
+  const r=S.rec;S.echoes.unshift({id:'m'+Date.now(),name:r.anon?'Anonymous':'Krishna',anon:r.anon,title:cap,tag:S.mood||'Okay',dur:Math.round(r.t),ago:'now',rel:0,mine:true});
+  closeSheet();S.feedFilter='All';renderEchoes();$('.screen').scrollTo({top:0});toast('Published (prototype)');break}
+ case 'closeSheet':closeSheet();break;
+ // journal
+ case 'newJ':openJournalSheet();break;
+ case 'editJ':openJournalSheet(v);break;
+ case 'prompt':{const t=$('#jt');t.value=(t.value?t.value+'\n':'')+PROMPTS[v]+'\n';t.focus();break}
+ case 'jmood':S.sheet.mood=S.sheet.mood===v?null:v;$('#jm').innerHTML=moodChips(S.sheet.mood);break;
+ case 'saveJ':{const t=$('#jt').value.trim();if(!t){toast('Write something first');break}const s=S.sheet;
+  if(s.id){const j=S.journal.find(x=>x.id===s.id);j.text=t;j.mood=s.mood}else S.journal.push({id:'j'+Date.now(),d:new Date(NOW),mood:s.mood,text:t});
+  closeSheet();renderJournal();toast('Entry saved');break}
+ case 'delJ':S.journal=S.journal.filter(x=>x.id!==S.sheet.id);closeSheet();renderJournal();toast('Entry deleted');break;
+ // discover
+ case 'ask':sendChat(v);break;
+ case 'send':sendChat();break;
+ case 'pf':S.pf=v;renderDiscover();break;
+ case 'savePro':S.savedPros.has(+v)?S.savedPros.delete(+v):S.savedPros.add(+v);renderDiscover();break;
+ case 'book':openBook(v);break;
+ case 'slot':S.sheet.slot=v;document.querySelectorAll('#slots .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===v));break;
+ case 'confirmBook':{if(!S.sheet.slot){toast('Pick a time');break}const p=PROS.find(x=>x.id==S.sheet.id);S.appts.push({n:p.n,s:S.sheet.slot});closeSheet();go('care');toast('Booked (prototype)');break}
+ case 'cancelAppt':S.appts.splice(+v,1);renderCare();break;
+ case 'go':if(v==='pros'){go('discover');setTimeout(()=>$('#pros').scrollIntoView({behavior:'smooth'}),50)}else if(v==='calm'){go('care');openCalm()}else if(v==='nurish'){go('care');openNurish()}else go(v);break;
+ case 'calm':openCalm();break;
+ case 'nurish':openNurish();break;
+ // insights
+ case 'month':S.month=+v;renderInsights();break;
+ case 'igt':S.igTab=v;renderInsights();break;
+ case 'cycleFilter':{const o=['All',...MOODS.map(m=>m[0])];S.filter=o[(o.indexOf(S.filter)+1)%o.length];renderInsights();break}
+ }
+});
+setTimeout(()=>$('#splash').classList.add('out'),2400);
+render();
+</script>
+</body>
+</html>
