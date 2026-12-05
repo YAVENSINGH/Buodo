@@ -2,6 +2,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'core/layout/app_scaffold.dart';
 import 'core/services/hive_init.dart';
 import 'core/theme/app_theme.dart';
@@ -15,25 +17,34 @@ Future<void> main() async {
 
   // Load environment variables (e.g. GEMINI_API_KEY) safely
   try {
-    await dotenv.load(fileName: '.env');
-    print('[BUODO] .env loaded OK, GEMINI_API_KEY=${(dotenv.env['GEMINI_API_KEY'] ?? '').isNotEmpty ? 'PRESENT' : 'MISSING'}');
-  } catch (e) {
-    print('[BUODO] .env FAILED to load: $e');
+    await dotenv.load(fileName: 'assets/app.env');
+    print(
+      '[BUODO] assets/app.env loaded OK, GEMINI_API_KEY=${(dotenv.env['GEMINI_API_KEY'] ?? '').isNotEmpty ? 'PRESENT' : 'MISSING'}',
+    );
+  } catch (_) {
+    try {
+      await dotenv.load(fileName: '.env');
+      print(
+        '[BUODO] .env loaded OK, GEMINI_API_KEY=${(dotenv.env['GEMINI_API_KEY'] ?? '').isNotEmpty ? 'PRESENT' : 'MISSING'}',
+      );
+    } catch (e) {
+      print('[BUODO] env FAILED to load: $e');
+    }
   }
 
   // Initialize Firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  //Initialize Supabse
+  await Supabase.initialize(
+    url: 'https://rxuwtelwsolvsqbvzcna.supabase.co',
+    publishableKey: 'sb_publishable_Q9bjkdewb1d9FP1--S-2UQ_tbTnzthh',
   );
 
   // Initialize Local Database (Hive) and open boxes
   await HiveInitService.init();
 
-  runApp(
-    const ProviderScope(
-      child: BuodoApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: BuodoApp()));
 }
 
 class BuodoApp extends StatelessWidget {

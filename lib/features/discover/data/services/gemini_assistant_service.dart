@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import '../../../care/domain/entities/appointment.dart';
@@ -7,9 +8,9 @@ import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/professional.dart';
 import 'assistant_action_engine.dart';
 
-/// Connects BUØDO Assistant to Google Gemini 2.5 Flash using structured JSON
-/// output, strictly scoped to Appointment Bookings, App Navigation, and
-/// non-clinical BUØDO guidance, with instant offline fallback.
+/// Connects BUØDO Assistant to Google Gemini using structured JSON output,
+/// strictly scoped to Appointment Bookings, App Navigation, and non-clinical
+/// BUØDO guidance, with model failover and instant offline fallback.
 class GeminiAssistantService {
   GeminiAssistantService({
     AssistantActionEngine? actionEngine,
@@ -22,7 +23,11 @@ class GeminiAssistantService {
   final http.Client _httpClient;
   final String? apiKeyOverride;
 
-  static const String _model = 'gemini-3.8-flash';
+  static const List<String> _models = [
+    'gemini-3.5-flash',
+    'gemini-3.1-flash-lite',
+    'gemini-3-flash-preview',
+  ];
   static const Duration _requestTimeout = Duration(seconds: 12);
 
   String _resolveApiKey() {
@@ -37,7 +42,6 @@ class GeminiAssistantService {
       final envKey = (dotenv.env['GEMINI_API_KEY'] ?? '').trim();
       if (envKey.isNotEmpty) return envKey;
     }
-    // Hardcoded fallback for testing — REMOVE after .env fix
     return '';
   }
 
@@ -51,9 +55,8 @@ class GeminiAssistantService {
     required List<Appointment> existingAppointments,
   }) async {
     final apiKey = _resolveApiKey();
-    print('[GeminiAssistant] apiKey resolved: ${apiKey.isNotEmpty ? "${apiKey.substring(0, 6)}..." : "EMPTY"}');
     if (apiKey.isEmpty) {
-      print('[GeminiAssistant] FALLBACK: No API key found');
+      debugPrint('[GeminiAssistant] FALLBACK: No API key found');
       return _actionEngine.parseOffline(
         query: query,
         professionals: professionals,
@@ -62,102 +65,101 @@ class GeminiAssistantService {
       );
     }
 
-    try {
-      final uri = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent?key=$apiKey',
-      );
+    final payload = _buildRequestPayload(
+      query: query,
+      history: history,
+      professionals: professionals,
+      allSlots: allSlots,
+      existingAppointments: existingAppointments,
+    );
+    final encodedPayload = jsonEncode(payload);
 
-      final payload = _buildRequestPayload(
-        query: query,
-        history: history,
-        professionals: professionals,
-        allSlots: allSlots,
-        existingAppointments: existingAppointments,
-      );
+    for (final model in _models) {
+      try {
+        final uri = Uri.parse(
+          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
+        );
 
-      final response = await _httpClient
-          .post(
-            uri,
-            headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode(payload),
-          )
-          .timeout(_requestTimeout);
+        final response = await _httpClient
+            .post(
+              uri,
+              headers: const {'Content-Type': 'application/json'},
+              body: encodedPayload,
+            )
+            .timeout(_requestTimeout);
 
-      print('[GeminiAssistant] HTTP ${response.statusCode}');
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        print('[GeminiAssistant] FALLBACK: API error → ${response.body.length > 300 ? response.body.substring(0, 300) : response.body}');
-        return _actionEngine.parseOffline(
-          query: query,
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          debugPrint(
+            '[GeminiAssistant] $model HTTP ${response.statusCode}: ${response.body.length > 300 ? response.body.substring(0, 300) : response.body}',
+          );
+          continue;
+        }
+
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        final candidates = decoded['candidates'] as List<dynamic>?;
+        if (candidates == null || candidates.isEmpty) {
+          debugPrint('[GeminiAssistant] $model returned empty candidates');
+          continue;
+        }
+
+        final parts = (candidates.first as Map<String, dynamic>)['content']
+            ?['parts'] as List<dynamic>?;
+        final rawText = _extractResponseText(parts);
+
+        if (rawText == null || rawText.trim().isEmpty) {
+          debugPrint('[GeminiAssistant] $model returned empty text');
+          continue;
+        }
+
+        final structured = jsonDecode(rawText) as Map<String, dynamic>;
+        final reply = (structured['reply'] as String?)?.trim();
+        final intent = structured['intent'] as String?;
+        final proIdRaw = structured['professionalId'];
+        final proId = proIdRaw is int
+            ? proIdRaw
+            : (proIdRaw is num ? proIdRaw.toInt() : null);
+        final specialtyFilter = structured['specialtyFilter'] as String?;
+        final suggestedSlot = structured['suggestedSlot'] as String?;
+
+        if (reply == null || reply.isEmpty) {
+          debugPrint('[GeminiAssistant] $model returned empty reply field');
+          continue;
+        }
+
+        return _actionEngine.buildActionMessage(
+          replyText: reply,
+          intent: intent == 'none' ? null : intent,
+          professionalId: proId,
+          specialtyFilter: specialtyFilter,
+          suggestedSlot: suggestedSlot,
           professionals: professionals,
           allSlots: allSlots,
           existingAppointments: existingAppointments,
         );
+      } catch (e) {
+        debugPrint('[GeminiAssistant] $model exception: $e');
       }
-
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final candidates = decoded['candidates'] as List<dynamic>?;
-      if (candidates == null || candidates.isEmpty) {
-        return _actionEngine.parseOffline(
-          query: query,
-          professionals: professionals,
-          allSlots: allSlots,
-          existingAppointments: existingAppointments,
-        );
-      }
-
-      final parts = (candidates.first as Map<String, dynamic>)['content']
-          ?['parts'] as List<dynamic>?;
-      final rawText = parts?.isNotEmpty == true
-          ? (parts!.first as Map<String, dynamic>)['text'] as String?
-          : null;
-
-      if (rawText == null || rawText.trim().isEmpty) {
-        return _actionEngine.parseOffline(
-          query: query,
-          professionals: professionals,
-          allSlots: allSlots,
-          existingAppointments: existingAppointments,
-        );
-      }
-
-      final structured = jsonDecode(rawText) as Map<String, dynamic>;
-      final reply = (structured['reply'] as String?)?.trim();
-      final intent = structured['intent'] as String?;
-      final proIdRaw = structured['professionalId'];
-      final proId = proIdRaw is int
-          ? proIdRaw
-          : (proIdRaw is num ? proIdRaw.toInt() : null);
-      final specialtyFilter = structured['specialtyFilter'] as String?;
-      final suggestedSlot = structured['suggestedSlot'] as String?;
-
-      if (reply == null || reply.isEmpty) {
-        return _actionEngine.parseOffline(
-          query: query,
-          professionals: professionals,
-          allSlots: allSlots,
-          existingAppointments: existingAppointments,
-        );
-      }
-
-      return _actionEngine.buildActionMessage(
-        replyText: reply,
-        intent: intent == 'none' ? null : intent,
-        professionalId: proId,
-        specialtyFilter: specialtyFilter,
-        suggestedSlot: suggestedSlot,
-        professionals: professionals,
-        allSlots: allSlots,
-        existingAppointments: existingAppointments,
-      );
-    } catch (e) {
-      print('[GeminiAssistant] FALLBACK: Exception → $e');
-      return _actionEngine.parseOffline(
-        query: query,
-        professionals: professionals,
-        allSlots: allSlots,
-        existingAppointments: existingAppointments,
-      );
     }
+
+    return _actionEngine.parseOffline(
+      query: query,
+      professionals: professionals,
+      allSlots: allSlots,
+      existingAppointments: existingAppointments,
+    );
+  }
+
+  String? _extractResponseText(List<dynamic>? parts) {
+    if (parts == null || parts.isEmpty) return null;
+    for (final part in parts.reversed) {
+      if (part is Map<String, dynamic> && part['thought'] != true) {
+        final text = part['text'] as String?;
+        if (text != null && text.trim().isNotEmpty) {
+          return text;
+        }
+      }
+    }
+    return null;
   }
 
   Map<String, dynamic> _buildRequestPayload({
@@ -208,11 +210,8 @@ Available App Intents:
 
     // Include up to last 6 conversation turns starting from the first user message.
     final recentTurns = <Map<String, dynamic>>[];
-    final trimmedHistory = history
-        .where((m) => !m.isLoading)
-        .toList();
-    final startIdx =
-        trimmedHistory.length > 6 ? trimmedHistory.length - 6 : 0;
+    final trimmedHistory = history.where((m) => !m.isLoading).toList();
+    final startIdx = trimmedHistory.length > 6 ? trimmedHistory.length - 6 : 0;
 
     for (final msg in trimmedHistory.sublist(startIdx)) {
       if (recentTurns.isEmpty && !msg.isUser) continue;
@@ -245,7 +244,8 @@ Available App Intents:
       'contents': recentTurns,
       'generationConfig': {
         'temperature': 0.35,
-        'maxOutputTokens': 280,
+        'maxOutputTokens': 1024,
+        'thinkingConfig': {'thinkingBudget': 0},
         'responseMimeType': 'application/json',
         'responseSchema': {
           'type': 'OBJECT',
