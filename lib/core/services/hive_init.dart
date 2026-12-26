@@ -14,6 +14,7 @@ class HiveInitService {
   static const String checkInsBoxName = 'daily_checkins';
   static const String appointmentsBoxName = 'user_appointments';
   static const String authBoxName = 'auth_session';
+  static const String preferenceBoxName = 'user_preference';
 
   static Future<void> init() async {
     // 1. Phone ka storage folder get karo
@@ -36,6 +37,7 @@ class HiveInitService {
       Hive.openBox<CheckIn>(checkInsBoxName),
       Hive.openBox<Appointment>(appointmentsBoxName),
       Hive.openBox(authBoxName),
+      Hive.openBox(preferenceBoxName),
     ]);
   }
 }
